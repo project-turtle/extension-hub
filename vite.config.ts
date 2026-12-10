@@ -20,6 +20,12 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	ssr: {
+		// sanitize-html is CommonJS but require()s htmlparser2, which is ESM-only.
+		// Vercel's runtime rejects require() of ESM (ERR_REQUIRE_ESM), so bundle
+		// both at build time; the bundler turns that require into a normal import.
+		noExternal: ['sanitize-html', 'htmlparser2']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
