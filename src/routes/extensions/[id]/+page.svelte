@@ -6,6 +6,7 @@
 	import StarIcon from '@lucide/svelte/icons/star';
 	import FlagIcon from '@lucide/svelte/icons/flag';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
 	import ExtensionIcon from '#lib/components/ExtensionIcon.svelte';
 	import CopyCommand from '#lib/components/CopyCommand.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -15,6 +16,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { installUrl } from '#lib/install.ts';
 	import { CATEGORIES } from '#lib/manifest.ts';
 	import { formatBytes, formatCount, formatDate, timeAgo } from '#lib/format.ts';
 	import type { PageProps } from './$types';
@@ -236,6 +238,18 @@
 		<Card.Root>
 			<Card.Header><Card.Title class="text-base">Install</Card.Title></Card.Header>
 			<Card.Content class="space-y-3">
+				{#if ext.compatible}
+					<div class="space-y-1.5">
+						<Button class="w-full" href={installUrl(ext.repo)}>
+							<PackagePlusIcon class="size-4" /> Install
+						</Button>
+						<p class="text-xs text-muted-foreground">
+							Opens Turtle Shell, which asks before installing. Updates are automatic.
+						</p>
+					</div>
+				{:else}
+					<Button class="w-full" disabled>Needs a newer Turtle Shell</Button>
+				{/if}
 				<CopyCommand
 					command="turtle-ext install github:{ext.repo}"
 					label="Latest, with automatic updates"

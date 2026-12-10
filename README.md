@@ -76,6 +76,10 @@ What a repository needs (also on `/submit`):
    (ids in `src/lib/manifest.ts`). Icons are `.svg` or `.png`; `*-symbolic.svg` icons are tinted
    for light and dark mode.
 
+The **Install** button on a listing is a `turtle-ext://install?repo=owner/repo` link
+(`src/lib/install.ts`). In a Turtle session the shell opens it with `turtle-ext open` and asks
+before installing.
+
 ## Layout
 
 | Path                           | What                                                        |
