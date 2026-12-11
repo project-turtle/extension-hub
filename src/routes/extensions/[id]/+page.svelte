@@ -128,7 +128,7 @@
 				<Tabs.Trigger value="readme">Overview</Tabs.Trigger>
 				<Tabs.Trigger value="versions">Versions ({data.releases.length})</Tabs.Trigger>
 			</Tabs.List>
-			<Tabs.Content value="readme" class="pt-4">
+			<Tabs.Content value="readme" class="pt-4 select-text">
 				{#if ext.readmeHtml}
 					<!-- Sanitized when indexed (src/lib/server/markdown.ts). -->
 					<article
@@ -243,32 +243,14 @@
 						<Button class="w-full" href={installUrl(ext.repo)}>
 							<PackagePlusIcon class="size-4" /> Install
 						</Button>
-						<p class="text-xs text-muted-foreground">
-							Opens Turtle Shell, which asks before installing. Updates are automatic.
-						</p>
 					</div>
 				{:else}
 					<Button class="w-full" disabled>Needs a newer Turtle Shell</Button>
 				{/if}
-				<CopyCommand
-					command="turtle-ext install github:{ext.repo}"
-					label="Latest, with automatic updates"
-				/>
-				<CopyCommand
-					command="turtle-ext install github:{ext.repo}@{ext.releaseTag} --sha256 {ext.sha256}"
-					label="This version only (pinned)"
-				/>
 				<Button variant="outline" class="w-full" href={ext.assetUrl}>
-					<DownloadIcon class="size-4" /> Download .turtle-ext ({formatBytes(ext.assetSize)})
+					<DownloadIcon class="size-4" /> Download
 				</Button>
-				<p class="text-xs text-muted-foreground">
-					Or open Turtle Settings{@render sep()}Extensions{@render sep()}+ and pick the downloaded
-					file.
-					{#snippet sep()}<ChevronRightIcon
-							class="mx-0.5 inline size-3 align-middle"
-							aria-label="then"
-						/>{/snippet}
-				</p>
+				<CopyCommand command="turtle-ext install github:{ext.repo}" label="Install with CLI" />
 			</Card.Content>
 		</Card.Root>
 

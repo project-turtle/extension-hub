@@ -8,17 +8,13 @@
 
 	const sections = $derived([
 		{ title: 'Recently updated', items: data.updated, href: '/extensions?sort=updated' },
-		{ title: 'New', items: data.newest, href: '/extensions?sort=new' },
+		// { title: 'New', items: data.newest, href: '/extensions?sort=new' },
 		{ title: 'Most downloaded', items: data.popular, href: '/extensions?sort=downloads' }
 	]);
 </script>
 
 <section class="mb-12 space-y-4 py-6 text-center">
-	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Extensions for Turtle Shell</h1>
-	<p class="mx-auto max-w-xl text-muted-foreground">
-		Controls for your top bar and quick settings, published by their authors on GitHub and reviewed
-		before they're listed.
-	</p>
+	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Turtle Shell Community Extensions</h1>
 	<div class="flex flex-wrap justify-center gap-2 pt-2">
 		<Button href="/extensions">Browse {data.total} extension{data.total === 1 ? '' : 's'}</Button>
 		<Button variant="outline" href="/submit">Submit yours</Button>

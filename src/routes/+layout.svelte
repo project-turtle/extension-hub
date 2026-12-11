@@ -22,7 +22,7 @@
 <ModeWatcher />
 <Toaster />
 
-<div class="flex min-h-dvh flex-col">
+<div class="flex min-h-dvh flex-col select-none">
 	<header class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
 		<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
 			<a href="/" class="flex items-center gap-2 font-semibold whitespace-nowrap">

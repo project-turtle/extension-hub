@@ -16,7 +16,9 @@
 <div class="space-y-1">
 	{#if label}<p class="text-xs font-medium text-muted-foreground">{label}</p>{/if}
 	<div class="flex items-center gap-2 rounded-lg border bg-muted/60 py-1 pr-1 pl-3">
-		<code class="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">
+		<code
+			class="min-w-0 flex-1 scroll-fade-r overflow-x-hidden font-mono text-xs whitespace-nowrap select-all"
+		>
 			{command}
 		</code>
 		<Button variant="ghost" size="icon" class="size-7 shrink-0" onclick={copy} aria-label="Copy">
