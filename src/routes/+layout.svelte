@@ -26,7 +26,9 @@
 	<header class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
 		<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
 			<a href="/" class="flex items-center gap-2 font-semibold whitespace-nowrap">
-				<span aria-hidden="true" class="text-lg">🐢</span>
+				<span aria-hidden="true" class="text-lg">
+					<img src={favicon} alt="Turtle Extensions" class="inline-block h-4 w-4" />
+				</span>
 				<span class="hidden sm:inline">Turtle Extensions</span>
 			</a>
 			<form action="/extensions" class="relative max-w-sm flex-1">
