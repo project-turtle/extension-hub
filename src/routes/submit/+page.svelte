@@ -5,7 +5,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
-	import { CATEGORIES } from '#lib/manifest.ts';
+	import { CATEGORIES, CATEGORY_RULES } from '#lib/manifest.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -21,7 +21,7 @@
   "license": "GPL-2.0-or-later",
   "icon": "icons/my-extension-symbolic.svg",
   "screenshots": ["docs/screenshot.png"],
-  "categories": ["productivity"]
+  "categories": ["utilities"]
 }`;
 </script>
 
@@ -99,7 +99,7 @@
 			</li>
 			<li>A README: it becomes the listing's overview.</li>
 		</ol>
-		<p>The site reads two optional manifest fields that Turtle Shell ignores:</p>
+		<p>Optional manifest fields for your listing:</p>
 		<pre class="overflow-x-auto rounded-lg border bg-muted/60 p-3 text-xs">{example}</pre>
 		<ul class="list-disc space-y-1 pl-5">
 			<li>
@@ -111,11 +111,25 @@
 				manifest.json.
 			</li>
 			<li>
-				<code>categories</code>: any of {#each CATEGORIES as c, i (c.id)}<code>{c.id}</code>{i <
-					CATEGORIES.length - 1
-						? ', '
-						: ''}{/each}.
+				<code>categories</code>: one or more of the ids below, the best fit first. Turtle Shell
+				lists your controls under the first one when people arrange their top bar and quick settings
+				(a control can pick its own with <code>category</code> in
+				<code>registerControl()</code>).
 			</li>
+		</ul>
+		<dl class="space-y-2 text-sm">
+			{#each CATEGORIES as c (c.id)}
+				<div>
+					<dt><code>{c.id}</code> · <span class="font-medium">{c.name}</span></dt>
+					<dd class="text-muted-foreground">{c.description}</dd>
+				</div>
+			{/each}
+		</dl>
+		<p class="text-sm">When more than one seems to fit:</p>
+		<ul class="list-disc space-y-1 pl-5 text-sm">
+			{#each CATEGORY_RULES as rule (rule)}
+				<li>{rule}</li>
+			{/each}
 		</ul>
 	</section>
 </div>

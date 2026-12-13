@@ -35,10 +35,18 @@ describe('validate', () => {
 		expect(validate({ ...base, apiVersion: 2 }).compatible).toBe(false);
 	});
 
-	it('keeps only known categories', () => {
-		expect(validate({ ...base, categories: ['system', 'nope', 'system'] }).categories).toEqual([
+	it('keeps only known categories, once, in order', () => {
+		expect(validate({ ...base, categories: ['fun', 'nope', 'system', 'fun'] }).categories).toEqual([
+			'fun',
 			'system'
 		]);
+	});
+
+	it('reads the categories of earlier releases as today’s', () => {
+		expect(
+			validate({ ...base, categories: ['productivity', 'media', 'appearance', 'network'] })
+				.categories
+		).toEqual(['utilities', 'sound-display', 'connectivity']);
 	});
 });
 

@@ -4,7 +4,10 @@
 //
 // Fields only the site reads (the shell ignores keys it doesn't know):
 //   "screenshots": ["docs/shot.png", ...]   paths inside the extension folder
-//   "categories":  ["system", ...]          ids from CATEGORIES
+//   "categories":  ["utilities", ...]       ids from CATEGORIES, the first
+//                                           one first: Turtle Shell lists the
+//                                           extension's controls under it in
+//                                           Edit Mode's Controls Palette
 
 export const SUPPORTED_API_VERSIONS = [1];
 export const PACKAGE_SUFFIX = '.turtle-ext';
@@ -13,18 +16,55 @@ export const ICON_EXTENSIONS = ['.svg', '.png'];
 export const SCREENSHOT_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
 export const MAX_SCREENSHOTS = 8;
 
+// The same categories, in the same order, as Turtle Shell's Controls Palette
+// (js/ui/turtle/controls/categories.js in turtle-shell: keep them in step).
 export const CATEGORIES = [
-	{ id: 'system', name: 'System & Hardware' },
-	{ id: 'productivity', name: 'Productivity' },
-	{ id: 'media', name: 'Media & Audio' },
-	{ id: 'network', name: 'Network' },
-	{ id: 'appearance', name: 'Appearance' },
-	{ id: 'utilities', name: 'Utilities' },
-	{ id: 'developer', name: 'Developer Tools' },
-	{ id: 'fun', name: 'Fun' }
+	{
+		id: 'connectivity',
+		name: 'Connectivity',
+		description: 'Networks, VPNs, Bluetooth, and the devices you connect: phones, drives, printers.'
+	},
+	{
+		id: 'sound-display',
+		name: 'Sound & Display',
+		description:
+			'Volume, microphone, music and video playback, brightness, night light, themes and wallpapers, screen rotation.'
+	},
+	{
+		id: 'system',
+		name: 'System & Hardware',
+		description:
+			'The computer itself: battery and power, keyboard, touchpad and mouse, accessibility, updates, settings, locking and shutting down.'
+	},
+	{
+		id: 'utilities',
+		name: 'Utilities',
+		description:
+			'Tools and live info: timers, clipboard, screenshots, keeping awake, Do Not Disturb, system monitors, weather.'
+	},
+	{ id: 'fun', name: 'Fun', description: 'Just for fun: games, pets, jokes.' },
+	{ id: 'other', name: 'Other', description: 'Anything else, like tweaks to the shell itself.' }
 ] as const;
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
 const CATEGORY_IDS = new Set<string>(CATEGORIES.map((c) => c.id));
+
+// When more than one category seems to fit (also on /submit).
+export const CATEGORY_RULES = [
+	'Only shows readings (CPU, temperatures, network speed): Utilities, whatever it measures.',
+	'Something you connect, and its battery: Connectivity. The computer’s own parts: System & Hardware.',
+	'An online service (cloud sync, mail, chat): Utilities. Connectivity is for the connection itself.',
+	'Looks (themes, wallpapers, window effects): Sound & Display. Fun is for things with no practical use.',
+	'About the shell itself (workspaces, tray icons): Other.'
+];
+
+// Categories of earlier releases (until 2026-12): read as today's.
+const OLD_CATEGORIES: Record<string, CategoryId> = {
+	network: 'connectivity',
+	media: 'sound-display',
+	appearance: 'sound-display',
+	productivity: 'utilities',
+	developer: 'utilities'
+};
 
 const ID_RE = /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/;
 const ID_MAX = 80;
@@ -133,9 +173,13 @@ export function validate(json: unknown): Manifest {
 				return true;
 			})
 			.slice(0, MAX_SCREENSHOTS),
-		categories: siteList(obj.categories, 'categories').filter((c): c is CategoryId =>
-			CATEGORY_IDS.has(c)
-		)
+		categories: [
+			...new Set(
+				siteList(obj.categories, 'categories')
+					.map((c) => OLD_CATEGORIES[c] ?? c)
+					.filter((c): c is CategoryId => CATEGORY_IDS.has(c))
+			)
+		]
 	};
 }
 

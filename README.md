@@ -72,8 +72,10 @@ What a repository needs (also on `/submit`):
 2. A published release with a `.turtle-ext` attached (`zip -r ../name.turtle-ext .`).
 3. `manifest.json` committed in the repo, with the icon and screenshots next to it.
 4. Optional site-only manifest fields (the shell ignores them):
-   `"screenshots": ["docs/shot.png"]` and `"categories": ["productivity"]`
-   (ids in `src/lib/manifest.ts`). Icons are `.svg` or `.png`; `*-symbolic.svg` icons are tinted
+   `"screenshots": ["docs/shot.png"]` and `"categories": ["utilities"]`
+   (ids in `src/lib/manifest.ts`: `connectivity`, `sound-display`, `system`, `utilities`, `fun`,
+   `other`; the same as Turtle Shell's Controls Palette sections, where the first one puts the
+   extension's controls). Icons are `.svg` or `.png`; `*-symbolic.svg` icons are tinted
    for light and dark mode.
 
 The **Install** button on a listing is a `turtle-ext://install?repo=owner/repo` link
