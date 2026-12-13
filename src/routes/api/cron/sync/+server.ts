@@ -1,4 +1,4 @@
-// Brings listed extensions up to date with GitHub. Vercel Cron calls it
+// Brings listed extensions up to date with GitHub. A Vercel Schedule calls it
 // (vercel.json) with `Authorization: Bearer $CRON_SECRET`; self-hosted, call
 // it from a systemd timer or crontab:
 //   curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://host/api/cron/sync

@@ -27,7 +27,7 @@ export const variables = defineEnvVars({
 	},
 	CRON_SECRET: {
 		description:
-			'Bearer token /api/cron/sync requires. Vercel Cron sends it automatically when set in the project.',
+			'Bearer token /api/cron/sync requires. Vercel Schedules send it automatically when set in the project.',
 		schema: optional
 	},
 	MODERATORS: {

@@ -47,8 +47,9 @@ new file in `drizzle/`. `bun run auth:schema` regenerates Better Auth's tables.
    `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `ORIGIN` (`https://your.domain`),
    `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`/`SECRET` (a production OAuth app with callback
    `https://your.domain/api/auth/callback/github`), `GITHUB_TOKEN`, `CRON_SECRET`, `MODERATORS`.
-4. `vercel.json` schedules `/api/cron/sync` daily (the most the Hobby plan allows). Vercel sends
-   `CRON_SECRET` with it. Authors can also press **Refresh now**.
+4. `vercel.json` defines a daily Vercel Schedule (`sync`) that calls `/api/cron/sync` at 07:00 UTC.
+   Vercel sends `CRON_SECRET` with it. Run it on demand with `vercel schedules invoke sync`.
+   Authors can also press **Refresh now**.
 
 ## Self-host
 
