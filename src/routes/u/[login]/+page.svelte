@@ -6,7 +6,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>{data.author.name} · Turtle Extensions</title></svelte:head>
+<svelte:head><title>{data.author.name} - Turtle Extensions</title></svelte:head>
 
 <header class="mb-8 flex items-center gap-4">
 	<Avatar.Root class="size-16">

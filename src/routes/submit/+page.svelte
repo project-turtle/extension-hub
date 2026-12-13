@@ -25,7 +25,7 @@
 }`;
 </script>
 
-<svelte:head><title>Submit · Turtle Extensions</title></svelte:head>
+<svelte:head><title>Submit - Turtle Extensions</title></svelte:head>
 
 <div class="mx-auto max-w-2xl space-y-6">
 	<div>

@@ -9,7 +9,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>Moderation · Turtle Extensions</title></svelte:head>
+<svelte:head><title>Moderation - Turtle Extensions</title></svelte:head>
 
 <h1 class="mb-6 text-2xl font-bold">Moderation</h1>
 

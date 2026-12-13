@@ -8,7 +8,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>My extensions · Turtle Extensions</title></svelte:head>
+<svelte:head><title>My extensions - Turtle Extensions</title></svelte:head>
 
 <div class="mb-6 flex items-center justify-between">
 	<h1 class="text-2xl font-bold">My extensions</h1>

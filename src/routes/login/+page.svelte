@@ -6,7 +6,7 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Sign in · Turtle Extensions</title></svelte:head>
+<svelte:head><title>Sign in - Turtle Extensions</title></svelte:head>
 
 <Card.Root class="mx-auto mt-10 max-w-sm">
 	<Card.Header>

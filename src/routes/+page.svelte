@@ -13,6 +13,10 @@
 	]);
 </script>
 
+<svelte:head>
+	<title>Turtle Extensions</title>
+</svelte:head>
+
 <section class="mb-12 space-y-4 py-6 text-center">
 	<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Turtle Shell Community Extensions</h1>
 	<div class="flex flex-wrap justify-center gap-2 pt-2">

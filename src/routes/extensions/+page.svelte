@@ -32,7 +32,7 @@
 	const categoryName = $derived(CATEGORIES.find((c) => c.id === data.category)?.name);
 </script>
 
-<svelte:head><title>Browse · Turtle Extensions</title></svelte:head>
+<svelte:head><title>Browse - Turtle Extensions</title></svelte:head>
 
 <div class="grid gap-8 md:grid-cols-[13rem_1fr]">
 	<aside class="space-y-6">
