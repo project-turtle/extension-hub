@@ -34,13 +34,13 @@ export const CATEGORIES = [
 		id: 'system',
 		name: 'System & Hardware',
 		description:
-			'The computer itself: battery and power, keyboard, touchpad and mouse, accessibility, updates, settings, locking and shutting down.'
+			'The computer itself: battery and power, keyboard, touchpad and mouse, accessibility, updates, system monitors, settings, locking and shutting down.'
 	},
 	{
 		id: 'utilities',
 		name: 'Utilities',
 		description:
-			'Tools and live info: timers, clipboard, screenshots, keeping awake, Do Not Disturb, system monitors, weather.'
+			'Tools and live info: timers, clipboard, screenshots, keeping awake, Do Not Disturb, weather.'
 	},
 	{ id: 'fun', name: 'Fun', description: 'Just for fun: games, pets, jokes.' },
 	{ id: 'other', name: 'Other', description: 'Anything else, like tweaks to the shell itself.' }
@@ -50,7 +50,7 @@ const CATEGORY_IDS = new Set<string>(CATEGORIES.map((c) => c.id));
 
 // When more than one category seems to fit (also on /submit).
 export const CATEGORY_RULES = [
-	'Only shows readings (CPU, temperatures, network speed): Utilities, whatever it measures.',
+	'Only shows readings: where what it measures is (CPU and temperatures: System & Hardware; network speed: Connectivity).',
 	'Something you connect, and its battery: Connectivity. The computer’s own parts: System & Hardware.',
 	'An online service (cloud sync, mail, chat): Utilities. Connectivity is for the connection itself.',
 	'Looks (themes, wallpapers, window effects): Sound & Display. Fun is for things with no practical use.',
