@@ -2,6 +2,10 @@
 // downloaded and checked like the shell would, and its icon, screenshots and
 // README are found in the repo at the release's commit so they load straight
 // from GitHub. Used by submissions, "Refresh now" and the scheduled sync.
+//
+// Every release records the extension API its manifest.json needs (read
+// from the repo at its tag, once), so a page can say which releases run on
+// which Turtle Shell. The shell itself installs the newest one it runs.
 
 import { and, asc, eq, inArray, isNull, lt, or } from 'drizzle-orm';
 import { db } from './db/index.ts';
@@ -22,7 +26,10 @@ import {
 } from './github.ts';
 import { renderMarkdown } from './markdown.ts';
 import { inspectPackage, PackageError } from './package.ts';
-import type { Manifest } from '#lib/manifest.ts';
+import { formatApiVersion, type Manifest } from '#lib/manifest.ts';
+
+// Older releases whose manifest is read per sync (the rest wait for the next).
+const MAX_API_LOOKUPS = 20;
 
 export class ListingError extends Error {
 	constructor(message: string) {
@@ -87,15 +94,62 @@ function releaseRows(releases: GhRelease[]) {
 				assetUrl: asset?.browser_download_url ?? null,
 				assetSize: asset?.size ?? null,
 				sha256: asset?.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null,
-				downloads: asset?.download_count ?? 0
+				downloads: asset?.download_count ?? 0,
+				apiVersion: null as string | null
 			};
 		});
+}
+
+/**
+ * Fills in each release's API version: the latest's from its package, the
+ * ones already known, else its manifest.json at its tag (raw files don't
+ * count against GitHub's API rate limit).
+ */
+async function fillApiVersions(
+	repo: string,
+	rows: ReturnType<typeof releaseRows>,
+	{
+		dir,
+		latest,
+		known
+	}: { dir: string; latest: { tag: string; apiVersion: string }; known: Map<string, string> }
+) {
+	let lookups = 0;
+	for (const row of rows) {
+		if (row.tag === latest.tag) row.apiVersion = latest.apiVersion;
+		else if (known.has(row.tag)) row.apiVersion = known.get(row.tag) ?? null;
+		else if (row.assetUrl && lookups < MAX_API_LOOKUPS) {
+			lookups++;
+			try {
+				const json: unknown = JSON.parse(
+					(await getRawText(repo, row.tag, `${dir}manifest.json`)) ?? 'null'
+				);
+				row.apiVersion = formatApiVersion((json as { apiVersion?: unknown } | null)?.apiVersion);
+			} catch {
+				// Not there, or not JSON: unknown.
+			}
+		}
+	}
+}
+
+/** The API versions already recorded for an extension's releases. */
+export async function knownApiVersions(extensionId: string): Promise<Map<string, string>> {
+	const rows = await db
+		.select({ tag: release.tag, apiVersion: release.apiVersion })
+		.from(release)
+		.where(eq(release.extensionId, extensionId));
+	return new Map(
+		rows.flatMap((r) => (r.apiVersion ? [[r.tag, r.apiVersion] as [string, string]] : []))
+	);
 }
 
 const totalDownloads = (rows: { downloads: number }[]) => rows.reduce((n, r) => n + r.downloads, 0);
 
 /** Builds a listing from the repo's latest release. Throws ListingError for the author. */
-export async function buildListing(repo: GhRepo): Promise<Listing> {
+export async function buildListing(
+	repo: GhRepo,
+	{ known = new Map<string, string>() } = {}
+): Promise<Listing> {
 	if (repo.private) throw new ListingError('The repository is private');
 	const latest = await getLatestRelease(repo.full_name);
 	if (!latest) throw new ListingError('The repository has no published release yet');
@@ -145,6 +199,11 @@ export async function buildListing(repo: GhRepo): Promise<Listing> {
 
 	const { data: all } = await listReleases(repo.full_name);
 	const releases = releaseRows(all ?? [latest]);
+	await fillApiVersions(repo.full_name, releases, {
+		dir: dir ?? '',
+		latest: { tag: latest.tag_name, apiVersion: manifest.apiVersion },
+		known
+	});
 
 	return {
 		repo,
@@ -222,7 +281,7 @@ export async function syncExtension(ext: ExtensionRow, { force = false } = {}): 
 		const newRelease = !!latest && latest.tag_name !== ext.releaseTag;
 
 		if ((newRelease || force) && !ext.holdUpdates) {
-			const listing = await buildListing(repo);
+			const listing = await buildListing(repo, { known: await knownApiVersions(ext.id) });
 			if (listing.manifest.id !== ext.id)
 				throw new ListingError(
 					`The latest release holds ${listing.manifest.id}, not ${ext.id}: an extension's id can't change`
@@ -259,11 +318,19 @@ export async function syncExtension(ext: ExtensionRow, { force = false } = {}): 
 	}
 }
 
-/** Replaces the stored releases with what GitHub lists now. */
+/**
+ * Replaces the stored releases with what GitHub lists now (keeping the API
+ * versions already known for rows that don't say).
+ */
 export async function replaceReleases(extensionId: string, rows: Listing['releases']) {
+	const known = await knownApiVersions(extensionId);
 	await db.batch([
 		db.delete(release).where(eq(release.extensionId, extensionId)),
-		...rows.map((r) => db.insert(release).values({ ...r, extensionId }))
+		...rows.map((r) =>
+			db
+				.insert(release)
+				.values({ ...r, apiVersion: r.apiVersion ?? known.get(r.tag) ?? null, extensionId })
+		)
 	]);
 }
 

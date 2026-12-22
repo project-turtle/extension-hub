@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { getExtensionForViewer } from '#lib/server/extensions.ts';
+import { SHELL_API_VERSION, newestRunnable } from '#lib/manifest.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, url, setHeaders }) => {
@@ -32,6 +33,10 @@ export const GET: RequestHandler = async ({ params, url, setHeaders }) => {
 			assetSize: ext.assetSize,
 			sha256: ext.sha256
 		},
+		// The newest release Turtle Shell (API shellApiVersion) runs: the
+		// latest, or an older one when the latest needs a newer API.
+		shellApiVersion: SHELL_API_VERSION,
+		runnableTag: newestRunnable(releases)?.tag ?? null,
 		install: `github:${ext.repo}`,
 		url: `${url.origin}/extensions/${ext.id}`,
 		releases: releases.map(({ notesHtml: _n, extensionId: _e, ...r }) => r)
