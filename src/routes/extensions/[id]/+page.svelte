@@ -17,13 +17,15 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { installUrl } from '#lib/install.ts';
-	import { CATEGORIES } from '#lib/manifest.ts';
+	import { CATEGORIES, SHELL_API_VERSION, isApiCompatible, newestRunnable } from '#lib/manifest.ts';
 	import { formatBytes, formatCount, formatDate, timeAgo } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const ext = $derived(data.ext);
 	const categories = $derived(CATEGORIES.filter((c) => ext.categories.includes(c.id)));
+	// What Turtle Shell installs when the latest release needs a newer API.
+	const runnable = $derived(ext.compatible ? null : newestRunnable(data.releases));
 	let reportOpen = $state(false);
 	let busy = $state(false);
 
@@ -158,6 +160,16 @@
 							</span>
 							{#if r.prerelease}<Badge variant="outline">Pre-release</Badge>{/if}
 							{#if r.tag === ext.releaseTag}<Badge>Current</Badge>{/if}
+							{#if r.tag === runnable?.tag}<Badge>Newest for Turtle Shell today</Badge>{/if}
+							{#if r.apiVersion}
+								<Badge
+									variant="outline"
+									class={isApiCompatible(r.apiVersion) ? '' : 'text-warning'}
+									title="The extension API it needs (Turtle Shell has {SHELL_API_VERSION})"
+								>
+									API {r.apiVersion}
+								</Badge>
+							{/if}
 							{#if r.assetUrl}<span class="ml-auto text-xs text-muted-foreground">
 									{formatCount(r.downloads)} downloads
 								</span>{/if}
@@ -238,11 +250,17 @@
 		<Card.Root>
 			<Card.Header><Card.Title class="text-base">Install</Card.Title></Card.Header>
 			<Card.Content class="space-y-3">
-				{#if ext.compatible}
+				{#if ext.compatible || runnable}
 					<div class="space-y-1.5">
 						<Button class="w-full" href={installUrl(ext.repo)}>
 							<PackagePlusIcon class="size-4" /> Install
 						</Button>
+						{#if runnable}
+							<p class="text-xs text-muted-foreground">
+								The latest release needs extension API {ext.apiVersion}. Turtle Shell installs
+								{runnable.tag}, the newest release it can run.
+							</p>
+						{/if}
 					</div>
 				{:else}
 					<Button class="w-full" disabled>Needs a newer Turtle Shell</Button>
@@ -271,8 +289,8 @@
 					</dd>
 					<dt class="text-muted-foreground">License</dt>
 					<dd>{ext.license || '—'}</dd>
-					<dt class="text-muted-foreground">API</dt>
-					<dd>{ext.apiVersion}</dd>
+					<dt class="text-muted-foreground">Extension API</dt>
+					<dd>{ext.apiVersion} or newer</dd>
 					<dt class="text-muted-foreground">ID</dt>
 					<dd class="truncate font-mono text-xs leading-5">{ext.id}</dd>
 				</dl>

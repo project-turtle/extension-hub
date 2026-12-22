@@ -15,7 +15,7 @@
   "id": "io.github.you.my-extension",
   "name": "My Extension",
   "version": "1.0.0",
-  "apiVersion": 1,
+  "apiVersion": "1.1",
   "description": "One line about what it does.",
   "author": "Your Name",
   "license": "GPL-2.0-or-later",

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { compareVersions, parseRepo, validate } from './manifest.ts';
+import {
+	compareVersions,
+	isApiCompatible,
+	newestRunnable,
+	parseRepo,
+	SHELL_API_VERSION,
+	validate
+} from './manifest.ts';
 
 const base = { id: 'com.example.pomodoro', version: '1.0.0', apiVersion: 1 };
 
@@ -20,6 +27,8 @@ describe('validate', () => {
 		[{ ...base, id: 'a..b' }, /valid extension id/],
 		[{ ...base, version: 'one' }, /"version"/],
 		[{ ...base, apiVersion: '1' }, /"apiVersion"/],
+		[{ ...base, apiVersion: '1.1.0' }, /"apiVersion"/],
+		[{ ...base, apiVersion: 1.5 }, /"apiVersion"/],
 		[{ ...base, entry: '../x.js' }, /"entry"/],
 		[{ ...base, entry: 'main.ts' }, /"entry"/],
 		[{ ...base, icon: '/etc/passwd' }, /"icon"/],
@@ -33,6 +42,39 @@ describe('validate', () => {
 
 	it('marks unknown API versions incompatible instead of refusing them', () => {
 		expect(validate({ ...base, apiVersion: 2 }).compatible).toBe(false);
+		expect(validate({ ...base, apiVersion: '1.9' }).compatible).toBe(false);
+	});
+
+	it('reads API versions as "major.minor" (the integer 1 is "1.0")', () => {
+		expect(SHELL_API_VERSION).toBe('1.1');
+		expect(validate(base)).toMatchObject({ apiVersion: '1.0', compatible: true });
+		expect(validate({ ...base, apiVersion: '1.1' })).toMatchObject({ compatible: true });
+		expect(isApiCompatible('1.0', '1.5')).toBe(true);
+		expect(isApiCompatible('1.5', '1.3')).toBe(false);
+		expect(isApiCompatible('1.10', '1.9')).toBe(false);
+		expect(isApiCompatible('2.0', '1.9')).toBe(false);
+		expect(isApiCompatible(null)).toBe(false);
+	});
+
+	it('finds the newest release a shell runs', () => {
+		const r = (tag: string, apiVersion: string | null, extra = {}) => ({
+			tag,
+			apiVersion,
+			prerelease: false,
+			assetUrl: 'https://x',
+			...extra
+		});
+		const releases = [
+			r('v3', '1.2'),
+			r('v2.1', '1.1', { prerelease: true }),
+			r('v2', '1.1', { assetUrl: null }),
+			r('v1.1', '1.1'),
+			r('v1', '1.0')
+		];
+		expect(newestRunnable(releases)?.tag).toBe('v1.1');
+		expect(newestRunnable(releases, '1.0')?.tag).toBe('v1');
+		expect(newestRunnable(releases, '1.2')?.tag).toBe('v3');
+		expect(newestRunnable([r('v9', '2.0')])).toBeNull();
 	});
 
 	it('keeps only known categories, once, in order', () => {

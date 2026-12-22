@@ -9,7 +9,12 @@
 //                                           extension's controls under it in
 //                                           Edit Mode's Controls Palette
 
-export const SUPPORTED_API_VERSIONS = [1];
+// The newest extension API Turtle Shell has (manifest.js API_VERSION in
+// turtle-shell: keep them in step). Versions are "major.minor": a new minor
+// only adds things, a new major breaks extensions. A shell runs an
+// extension of its own major whose minor isn't newer ("1.0" runs on a 1.1
+// shell, "1.2" doesn't). The integer 1 of the first manifests is "1.0".
+export const SHELL_API_VERSION = '1.1';
 export const PACKAGE_SUFFIX = '.turtle-ext';
 // Icons the shell can show (ExtensionContext.icon()).
 export const ICON_EXTENSIONS = ['.svg', '.png'];
@@ -70,6 +75,27 @@ const ID_RE = /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/;
 const ID_MAX = 80;
 const REPO_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const VERSION_RE = /^\d+(\.\d+){0,3}([-+][0-9A-Za-z.-]+)?$/;
+const API_RE = /^(\d{1,4})\.(\d{1,4})$/;
+
+/** "1.1" or an integer (1 is "1.0") → its parts; null when it isn't one. */
+export function parseApiVersion(v: unknown): { major: number; minor: number } | null {
+	if (typeof v === 'number' && Number.isInteger(v) && v >= 0) return { major: v, minor: 0 };
+	const m = typeof v === 'string' ? API_RE.exec(v) : null;
+	return m ? { major: Number(m[1]), minor: Number(m[2]) } : null;
+}
+
+/** Always "major.minor" (null when it isn't an API version). */
+export function formatApiVersion(v: unknown): string | null {
+	const p = parseApiVersion(v);
+	return p ? `${p.major}.${p.minor}` : null;
+}
+
+/** Whether a shell with the API `shell` runs an extension that needs `need`. */
+export function isApiCompatible(need: unknown, shell: unknown = SHELL_API_VERSION): boolean {
+	const n = parseApiVersion(need);
+	const s = parseApiVersion(shell);
+	return !!n && !!s && n.major === s.major && n.minor <= s.minor;
+}
 
 export class ManifestError extends Error {
 	constructor(message: string) {
@@ -82,7 +108,7 @@ export interface Manifest {
 	id: string;
 	name: string;
 	version: string;
-	apiVersion: number;
+	apiVersion: string;
 	description: string;
 	author: string;
 	license: string;
@@ -114,6 +140,19 @@ export function isSafeRelativePath(path: unknown): path is string {
 	return !path.split('/').some((p) => p === '..' || p === '');
 }
 
+/**
+ * The newest release a shell with that API runs (releases newest first):
+ * what Turtle Shell installs when the latest needs a newer API.
+ */
+export function newestRunnable<
+	R extends { apiVersion: string | null; prerelease: boolean; assetUrl: string | null }
+>(releases: R[], shell: string = SHELL_API_VERSION): R | null {
+	return (
+		releases.find((r) => !r.prerelease && !!r.assetUrl && isApiCompatible(r.apiVersion, shell)) ??
+		null
+	);
+}
+
 const hasExtension = (path: string, exts: string[]) =>
 	exts.some((e) => path.toLowerCase().endsWith(e));
 
@@ -138,9 +177,11 @@ export function validate(json: unknown): Manifest {
 	const version = str('version');
 	if (!version || !VERSION_RE.test(version))
 		throw new ManifestError(`"version" must look like 1.2.3 (got ${JSON.stringify(obj.version)})`);
-	const apiVersion = obj.apiVersion;
-	if (typeof apiVersion !== 'number' || !Number.isInteger(apiVersion))
-		throw new ManifestError('"apiVersion" must be an integer');
+	const apiVersion = formatApiVersion(obj.apiVersion);
+	if (!apiVersion)
+		throw new ManifestError(
+			`"apiVersion" must look like "1.1" (got ${JSON.stringify(obj.apiVersion)})`
+		);
 	const entry = str('entry') ?? 'extension.js';
 	if (!isSafeRelativePath(entry) || !entry.endsWith('.js'))
 		throw new ManifestError(`"entry" must be a .js file inside the extension (got ${entry})`);
@@ -163,7 +204,7 @@ export function validate(json: unknown): Manifest {
 		repository,
 		entry,
 		icon,
-		compatible: SUPPORTED_API_VERSIONS.includes(apiVersion),
+		compatible: isApiCompatible(apiVersion),
 		screenshots: siteList(obj.screenshots, 'screenshots')
 			.filter((p) => {
 				if (!isSafeRelativePath(p) || !hasExtension(p, SCREENSHOT_EXTENSIONS))
@@ -193,7 +234,10 @@ function siteList(value: unknown, key: string): string[] {
 /** Warnings that don't block a listing but that the author should fix. */
 export function manifestWarnings(m: Manifest): string[] {
 	const w: string[] = [];
-	if (!m.compatible) w.push(`apiVersion ${m.apiVersion} isn't supported by Turtle Shell yet`);
+	if (!m.compatible)
+		w.push(
+			`It needs extension API ${m.apiVersion}; Turtle Shell has ${SHELL_API_VERSION}: it installs an older release that runs, if there is one`
+		);
 	if (!m.description) w.push('No "description": listings show it under the name');
 	if (!m.icon) w.push('No "icon": a placeholder is shown');
 	else if (!hasExtension(m.icon, ICON_EXTENSIONS))

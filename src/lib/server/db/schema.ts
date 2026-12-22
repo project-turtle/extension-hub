@@ -36,7 +36,7 @@ export const extension = sqliteTable(
 		license: text('license').notNull().default(''),
 		homepage: text('homepage').notNull().default(''),
 		version: text('version').notNull(),
-		apiVersion: integer('api_version').notNull(),
+		apiVersion: text('api_version').notNull(), // "1.1" (major.minor)
 		compatible: integer('compatible', { mode: 'boolean' }).notNull(),
 		categories: text('categories', { mode: 'json' }).$type<string[]>().notNull().default([]),
 
@@ -90,7 +90,9 @@ export const release = sqliteTable(
 		assetUrl: text('asset_url'),
 		assetSize: integer('asset_size'),
 		sha256: text('sha256'),
-		downloads: integer('downloads').notNull().default(0)
+		downloads: integer('downloads').notNull().default(0),
+		// The extension API its manifest.json needs ("1.1"); null when unknown.
+		apiVersion: text('api_version')
 	},
 	(t) => [primaryKey({ columns: [t.extensionId, t.tag] })]
 );

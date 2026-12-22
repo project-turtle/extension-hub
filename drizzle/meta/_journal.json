@@ -8,6 +8,13 @@
       "when": 1796884927781,
       "tag": "0000_volatile_shocker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797969866273,
+      "tag": "0001_api_version_text",
+      "breakpoints": true
     }
   ]
 }
